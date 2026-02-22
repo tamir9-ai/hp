@@ -1,0 +1,85 @@
+# hp
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <title>myheartq</title> <style>
+        body { margin: 0; overflow: hidden; background: #000; }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+        
+        // ЗҮРХНИЙ ГОЛД ХАРАГДАХ НЭР
+        const textInside = "Margad"; 
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        const particleCount = 700;
+
+        function getHeartPoint(t) {
+            let x = 16 * Math.pow(Math.sin(t), 3);
+            let y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+            return { x: x, y: -y };
+        }
+
+        class Particle {
+            constructor() {
+                this.t = Math.random() * Math.PI * 2;
+                this.speed = Math.random() * 0.01 + 0.005;
+                this.size = Math.random() * 2 + 0.5;
+                this.color = `rgba(255, 20, 147, ${Math.random() * 0.7 + 0.3})`;
+            }
+            draw(pulse) {
+                let pos = getHeartPoint(this.t);
+                let scale = 14 + pulse; 
+                let x = canvas.width / 2 + pos.x * scale;
+                let y = canvas.height / 2 + pos.y * scale;
+
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(x, y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                this.t += this.speed;
+            }
+        }
+
+        for (let i = 0; i < particleCount; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.15)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            let pulse = Math.sin(Date.now() * 0.004) * 1.5;
+
+            particles.forEach(p => p.draw(pulse));
+
+            // ЗҮРХНИЙ ГОЛД НЭР БИЧИХ ХЭСЭГ
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = "#ff1493";
+            ctx.font = `bold ${35 + pulse}px 'Dancing Script', Arial, sans-serif`; 
+            ctx.fillStyle = "white";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(textInside, canvas.width / 2, canvas.height / 2);
+            ctx.shadowBlur = 0;
+
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener("resize", () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        animate();
+    </script>
+</body>
+</html>
